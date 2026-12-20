@@ -40,3 +40,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# claude code: local settings and hook scratch state
+.claude/settings.local.json
+.claude/.edited-files
+
+# lab moodboard references (other people's work, keep local)
+app/lab/*/inspiration/
+
+# rust and wasm build output
+engines/target/
+engines/**/pkg/
