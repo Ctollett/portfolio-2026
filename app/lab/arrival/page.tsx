@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { DesktopOnlyLab } from "@/components/DesktopOnlyLab";
-import { useTuning } from "@/components/TuningPanel";
 
 // Arrival (Optics / Focus, Near and soft). An editorial collage whose
 // photographs arrive from in front of the screen. Each starts close to the
@@ -26,7 +25,7 @@ type Spread = { line: string; photos: Photo[] };
 // of sizes (the plates are centre-cropped to each card's shape).
 const SPREADS: Spread[] = [
   {
-    line: "Everything arrives out of focus first.",
+    line: "For now we see through a glass, darkly.",
     photos: [
       // Green.
       { src: "/arrival/green-lacewing.jpg", x: -0.17, y: -0.08, w: 0.18, h: 0.27, label: "Lacewing" },
@@ -38,7 +37,7 @@ const SPREADS: Spread[] = [
     ],
   },
   {
-    line: "Hold still, and it settles.",
+    line: "Time, which antiquates antiquities.",
     photos: [
       // Amber.
       { src: "/arrival/amber-pear-jar.jpg", x: -0.02, y: -0.12, w: 0.17, h: 0.255, label: "Pears in jar" },
@@ -50,7 +49,7 @@ const SPREADS: Spread[] = [
     ],
   },
   {
-    line: "Some things are kept only to be looked at.",
+    line: "We live by an invisible sun within us.",
     photos: [
       // Slate blue.
       { src: "/arrival/slate-whale-skeleton.jpg", x: 0.12, y: -0.13, w: 0.26, h: 0.173, label: "Whale skeleton" },
@@ -62,7 +61,7 @@ const SPREADS: Spread[] = [
     ],
   },
   {
-    line: "Nothing here has moved in years.",
+    line: "The iniquity of oblivion blindly scattereth her poppy.",
     photos: [
       // Oxblood.
       { src: "/arrival/oxblood-factory.jpg", x: -0.12, y: -0.15, w: 0.24, h: 0.16, label: "Factory" },
@@ -74,7 +73,7 @@ const SPREADS: Spread[] = [
     ],
   },
   {
-    line: "It was here before anyone looked.",
+    line: "There is nothing strictly immortal, but immortality.",
     photos: [
       // Violet.
       { src: "/arrival/violet-greenhouse.jpg", x: 0.0, y: -0.15, w: 0.25, h: 0.167, label: "Greenhouse" },
@@ -597,8 +596,10 @@ function step(w: World, meshes: Mesh[], film: Mesh, t: Tuning, reduced: boolean,
     w.pos = w.target;
     w.vel = 0;
   } else {
-    // Tight while the wheel is driving, so the prints stay with the hand;
-    // heavier once released, so they settle with a little overshoot.
+    // Both springs sit near critical damping, so motion eases in and out
+    // with no bounce: a little looser than the hand while the wheel drives
+    // (smoothing out wheel ticks), and a medium glide onto the spread once
+    // released (zeta about 0.95, settling in roughly a second).
     const k = w.snapped ? t.stiffness : t.follow;
     const c = w.snapped ? t.damping : t.followDamping;
     const sub = 4;
@@ -884,38 +885,40 @@ function loadTextures(items: Item[]): Promise<THREE.Texture[]> {
 
 // ---------------------------------------------------------------- page
 
+// Values tuned by Colton on the dev sliders, fixed for release.
+const TUNING: Tuning = {
+  aperture: 72,
+  maxBlur: 45,
+  near: -2.3,
+  recede: 3.9,
+  stagger: 0.09,
+  stiffness: 14,
+  damping: 7.1,
+  follow: 22,
+  followDamping: 9.4,
+  travel: 2000,
+  commit: 0.42,
+  snapDelay: 0.3,
+  warm: 0.28,
+  size: 1.04,
+  fringe: 0.35,
+  split: 19.5,
+  bloom: 10.8,
+  halo: 1.11,
+  // Page grain inside the canvas, under the type (screenGrain does the work).
+  filmGrain: 0.005,
+  screenGrain: 0.205,
+  blurGrain: 0.27,
+  saturate: 0.65,
+  glassGrain: 0.8,
+  glass: 0.26,
+  lift: 0.09,
+  bulge: 0.38,
+  refract: 0.76,
+};
+
 function ArrivalContent() {
-  const t = useTuning({
-    aperture: { value: 45, min: 0, max: 200, step: 1 },
-    maxBlur: { value: 180, min: 20, max: 600, step: 5 },
-    near: { value: -1.7, min: -3, max: -0.5, step: 0.05 },
-    recede: { value: 3, min: 1.5, max: 8, step: 0.1 },
-    stagger: { value: 0.09, min: 0, max: 0.18, step: 0.005 },
-    stiffness: { value: 10, min: 2, max: 200, step: 0.5 },
-    damping: { value: 5.5, min: 1, max: 40, step: 0.1 },
-    follow: { value: 28, min: 4, max: 400, step: 1 },
-    followDamping: { value: 10.5, min: 1, max: 60, step: 0.1 },
-    travel: { value: 2200, min: 200, max: 6000, step: 50 },
-    commit: { value: 0.25, min: 0.05, max: 0.6, step: 0.01 },
-    snapDelay: { value: 0.5, min: 0.04, max: 1.5, step: 0.01 },
-    warm: { value: 0.45, min: 0, max: 1, step: 0.01 },
-    size: { value: 1, min: 0.6, max: 1.4, step: 0.01 },
-    fringe: { value: 0.3, min: 0, max: 0.5, step: 0.01 },
-    split: { value: 14, min: 0, max: 30, step: 0.5 },
-    bloom: { value: 6, min: 0, max: 20, step: 0.1 },
-    halo: { value: 0.5, min: 0, max: 2, step: 0.01 },
-    // Page grain inside the canvas, under the type. Off by default now that
-    // screenGrain covers the whole screen; kept for comparison.
-    filmGrain: { value: 0, min: 0, max: 0.3, step: 0.005 },
-    screenGrain: { value: 0.1, min: 0, max: 0.4, step: 0.005 },
-    blurGrain: { value: 0.2, min: 0, max: 0.5, step: 0.005 },
-    saturate: { value: 0.35, min: 0, max: 1, step: 0.01 },
-    glassGrain: { value: 1, min: 0, max: 3, step: 0.05 },
-    glass: { value: 1, min: 0, max: 2, step: 0.01 },
-    lift: { value: 0.6, min: 0, max: 1.5, step: 0.01 },
-    bulge: { value: 0.35, min: 0, max: 2, step: 0.01 },
-    refract: { value: 1, min: 0, max: 2, step: 0.01 },
-  });
+  const t = TUNING;
 
   const [world] = useState(createWorld);
   const [spread, setSpread] = useState(0);
@@ -1029,7 +1032,7 @@ function ArrivalContent() {
         >
           <p
             aria-live="polite"
-            style={{ margin: 0, fontFamily: DISPLAY, fontWeight: 400, fontSize: 32, lineHeight: 1, letterSpacing: "-0.04em", whiteSpace: "nowrap" }}
+            style={{ margin: 0, fontFamily: DISPLAY, fontWeight: 400, fontSize: 24, lineHeight: 1, letterSpacing: "-0.03em", whiteSpace: "nowrap", opacity: 0.8 }}
           >
             {SPREADS[spread].line}
           </p>

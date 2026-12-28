@@ -44,4 +44,12 @@ Revision (type and shapes, Colton): all type is one matte off-black (`INK` #2625
 Revision (more varied cards, Colton): each spread now mixes two squares, three upright 2:3 and one wide 3:2 print (landscapes and rooms take the wide shape), over a wider size range (0.08 to 0.26 layout units on the long side), so each collage has one or two large anchors and small notes around them.
 
 **Plate apparatus.** The caption is down to 16px Editorial New. 7px mono micro labels make each spread read as a reference plate. A plate marker sits above the line ("Plate III · Fig. 13–18") and a figure key below it. Each print carries a figure number, numbered straight through all the plates. Each number hangs off the first corner of its print that is clear of other prints. All of it focuses in and out with its spread. The figure names are literal working labels taken from the image filenames.
-Revised: the plate marker and figure key are gone; only the figure numbers on the prints remain. The line is now a 32px Editorial New headline (first 40) at -0.04em tracking, for a poster feel. Editorial New is installed in Regular only, so the weight comes from size and tracking.
+Revised: the plate marker and figure key are gone; only the figure numbers on the prints remain. The line is now a 28px Editorial New headline (first 40, then 32) at -0.04em tracking, for a poster feel. Editorial New is installed in Regular only, so the weight comes from size and tracking.
+
+**Lines and scroll.** The headlines are now quotations, checked against the Project Gutenberg text of Browne's *Hydriotaphia, Urn Burial* (1658, chapter 5) and the King James Bible. Plate I uses 1 Corinthians 13:12. Plates II to V use Browne. Both are public domain. The line is now 24px at 80% ink and -0.03em tracking, more understated than before. The scroll was retuned for a smooth, medium glide:
+- the follow spring went from 28/10.5 to 22/9.4, critically damped;
+- the settle spring went from 10/5.5 to 14/7.1, zeta about 0.95, so there's no visible bounce;
+- the snap delay went from 0.5 to 0.3s;
+- travel per spread went from 2200 to 2000px.
+
+**Release.** Colton tuned the look on the sliders and saved it, then the sliders were removed and the values fixed in `TUNING`. Compared with the earlier defaults: a stronger aperture (72) with a tighter blur cap (45), a deeper near and recede, much quieter glass (0.26) and lift (0.09), more saturation (0.65), screen grain at 0.205, and commit 0.42.
