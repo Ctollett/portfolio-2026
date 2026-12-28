@@ -54,3 +54,6 @@ engines/**/pkg/
 
 # Arrival: Midjourney originals stay local
 public/arrival/objects/
+
+# Isolate: Midjourney originals stay local
+public/isolate/originals/
