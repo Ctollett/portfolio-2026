@@ -51,3 +51,6 @@ app/lab/*/inspiration/
 # rust and wasm build output
 engines/target/
 engines/**/pkg/
+
+# Arrival: Midjourney originals stay local
+public/arrival/objects/
